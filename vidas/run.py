@@ -8,23 +8,18 @@ import os
 # Setup Flask app.
 app = Flask(__name__)
 
-# Extra debugging
-app.debug = True
+# Debug mode only from the environment (FLASK_DEBUG=true): never in production, where the
+# Werkzeug debugger would expose an interactive console.
 
-# Import DataFrame
-PATH_IN_TEMPS = r'static/data/temps-cointrin-decades-norme-6190.csv'
-PATH_IN_CO2 = r'static/data/tous-les-GES.csv'
-PATH_IN_WATER_TEMPS = r'static/data/water-course-geneva-rhone-and-arve-leman-temps-moving-avg.csv'
-PATH_IN_GLACIER_VOL = r'static/data/volume-total-rhone.csv'
-PATH_GES_PARIS_LIN_REGR = r'static/data/tous-les-ges-sw-with-goals-and-linear-regression.csv'
+# Import DataFrame (paths relative to this file, so the app works from any directory)
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'data')
+PATH_IN_TEMPS = os.path.join(DATA_DIR, 'temps-cointrin-decades-norme-6190.csv')
+PATH_IN_CO2 = os.path.join(DATA_DIR, 'tous-les-GES.csv')
+PATH_IN_WATER_TEMPS = os.path.join(DATA_DIR, 'water-course-geneva-rhone-and-arve-leman-temps-moving-avg.csv')
+PATH_IN_GLACIER_VOL = os.path.join(DATA_DIR, 'volume-total-rhone.csv')
+PATH_GES_PARIS_LIN_REGR = os.path.join(DATA_DIR, 'tous-les-ges-sw-with-goals-and-linear-regression.csv')
 
-PATH_IN_TEMPS = os.getcwd()+'/static/data/temps-cointrin-decades-norme-6190.csv'
-PATH_IN_CO2 = os.getcwd()+'/static/data/tous-les-GES.csv'
-PATH_IN_WATER_TEMPS = os.getcwd()+'/static/data/water-course-geneva-rhone-and-arve-leman-temps-moving-avg.csv'
-PATH_IN_GLACIER_VOL = os.getcwd()+'/static/data/volume-total-rhone.csv'
-PATH_GES_PARIS_LIN_REGR = os.getcwd()+'/static/data/tous-les-ges-sw-with-goals-and-linear-regression.csv'
-
-# prevent cached responses
+# prevent cached responses (debug mode only)
 if app.config["DEBUG"]:
     @app.after_request
     def after_request(response):
@@ -118,6 +113,6 @@ def getGlacierVol():
       response = Response(response=json_resp, status=200, mimetype="application/json")
       return(response)
 
-# Run app:
+# Run app (local development only; the Docker image serves the app with gunicorn):
 if __name__ == '__main__':
-    app.run( host='0.0.0.0', port=80, debug=True )
+    app.run(host='0.0.0.0', port=80)
