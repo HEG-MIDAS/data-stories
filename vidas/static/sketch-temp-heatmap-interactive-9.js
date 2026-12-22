@@ -23,9 +23,9 @@
     let current_color;
     let band_width = 0.0;
     let band_height = 0.0;
-    const legend_height = 100.0;
+    let legend_height = 100.0;
     
-    const canvas_w = document.querySelector("#p5sketchinteractivetemps").offsetWidth //1490.0;
+    let canvas_w = document.querySelector("#p5sketchinteractivetemps").offsetWidth //1490.0;
     const band_aspect_ratio = 0.85;
     
     let current_alpha_decades = [];
@@ -57,6 +57,35 @@
 
     let grey_shade = 182;
     let black_text_shade = 32;
+
+    const legend_caption = "Visualisation 1. Anomalies de température, en degrés Celsius, de l'air à Genève à 2m du sol par rapport à la moyenne des années de 1961 à 1990. Source des données : Meteo Suisse, station de Cointrin.";
+    let decade_text_size = 24;
+    let legend_rects_sep = 45;
+
+    // Sizes derived from the container width (phone, tablet, desktop).
+    sketch.computeLayout = () => {
+      band_width = (canvas_w / 8);
+      // keep the bands tall enough to read (and touch) on narrow screens
+      band_height = Math.max(band_width * band_aspect_ratio, 56);
+
+      sketch.textFont(font_legend);
+      sketch.textSize(24);
+      decade_text_size = Math.min(24, 24 * band_width * 0.8 / sketch.textWidth("1950s"));
+
+      sketch.textSize(14);
+      legend_height = Math.max(100.0, 25 + p5TextBlockHeight(sketch, legend_caption, canvas_w) + 8);
+      legend_rects_sep = Math.min(45, (canvas_w - 70) / 4 - 27);
+    }
+
+    sketch.windowResized = () => {
+      let new_w = document.querySelector("#p5sketchinteractivetemps").offsetWidth;
+      if (new_w == canvas_w) {
+        return;
+      }
+      canvas_w = new_w;
+      sketch.computeLayout();
+      sketch.resizeCanvas(canvas_w, band_height+legend_height);
+    }
   
 
     sketch.m_in = () => {
@@ -81,8 +110,7 @@
         color_palette.push(sketch.color(229,1,0));
 
         
-        band_width = (canvas_w / 8);
-        band_height = band_width * band_aspect_ratio;
+        sketch.computeLayout();
         let container = sketch.select("#p5sketchinteractivetemps");
         canvas = sketch.createCanvas(canvas_w, band_height+legend_height);
         container.child(canvas);
@@ -90,14 +118,9 @@
         canvas.mouseOver(sketch.m_in);
         canvas.mouseOut(sketch.m_out);
 
-        let bounds = canvas.elt.getBoundingClientRect();
-      
+        // Keep looping: the data arrives after setup(), and nothing restarted a
+        // sketch stopped here, so it stayed blank when loaded below the fold.
         isLooping = true;
-
-        if (bounds.bottom < 0 || bounds.top > sketch.windowHeight) {
-          sketch.noLoop();
-          isLooping = false;
-        }
 
       }
 
@@ -127,7 +150,7 @@
 
       // sketch.text("Visualisation 1. Anomalies de température, en degrés Celsius, de l'air à Genève à 2m du sol par rapport à la moyenne des années de", 0 , sketch.height - 50);
       // sketch.text("1961 à 1990. Source des données : Meteo Suisse, station de Cointrin.", 0 , sketch.height - 30);
-      sketch.text("Visualisation 1. Anomalies de température, en degrés Celsius, de l'air à Genève à 2m du sol par rapport à la moyenne des années de 1961 à 1990. Source des données : Meteo Suisse, station de Cointrin.", 0 , sketch.height - 75, canvas_w);
+      sketch.text(legend_caption, 0 , band_height + 25, canvas_w);
       // sketch.textWrap("WORD");
     }
 
@@ -135,7 +158,6 @@
 
       let legend_rects_width = 27;
       let legend_rects_height = 12;
-      let legend_rects_sep = 45;
       let legend_text_sep = 8;
 
       sketch.noStroke();
@@ -210,12 +232,12 @@
 
           sketch.fill(sketch.red(color_palette[current_color_palette_idx]), sketch.green(color_palette[current_color_palette_idx]), sketch.blue(color_palette[current_color_palette_idx]),  sketch.int(current_alpha_decades[i]));
             if(i==4){
-            sketch.rect((i*band_width),20,band_width+1,(band_width) * band_aspect_ratio);
+            sketch.rect((i*band_width),20,band_width+1,band_height);
             }else{
-            sketch.rect((i*band_width),20,band_width,(band_width) * band_aspect_ratio);
+            sketch.rect((i*band_width),20,band_width,band_height);
             }
             sketch.fill(64,sketch.int(current_alpha_decades[i]));
-            sketch.textSize(24);
+            sketch.textSize(decade_text_size);
             sketch.textFont(font_legend);
             sketch.textAlign(sketch.CENTER, sketch.CENTER);
     

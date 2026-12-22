@@ -1,3 +1,29 @@
+// Breaks a legend label onto several lines (same x) when it is wider than maxWidth.
+// Returns the number of lines.
+function splitLegendLabel(label, maxWidth) {
+  if (label.node().getComputedTextLength() <= maxWidth) {
+    return 1;
+  }
+  const words = label.text().split(" ");
+  const x = label.attr("x");
+  label.text(null);
+  let line = [];
+  let lines = 1;
+  let tspan = label.append("tspan").attr("x", x);
+  for (const word of words) {
+    line.push(word);
+    tspan.text(line.join(" "));
+    if (tspan.node().getComputedTextLength() > maxWidth && line.length > 1) {
+      line.pop();
+      tspan.text(line.join(" "));
+      line = [word];
+      tspan = label.append("tspan").attr("x", x).attr("dy", "1.2em").text(word);
+      lines++;
+    }
+  }
+  return lines;
+}
+
 function generate_scientific_ges(){
   // set the dimensions and margins of the graph
   const margin_ges = {top: 20, right: 15, bottom: 220, left: 50},
@@ -86,7 +112,7 @@ function generate_scientific_ges(){
 
       var text_2_display = "Figure 5. Emissions de gaz à effet de serre de la Suisse 1990-2020. Emissions en millions de tonnes équivalent CO2 correspondant à la somme des gaz. Source des données : BAFU."
 
-      svg_ges.append("text")             
+      const caption_ges = svg_ges.append("text")             
         .attr("transform",
               "translate(" + 0 + " ," +  (height_ges + margin_ges.top + 60) + ")")
         .style("text-anchor", "left")
@@ -227,7 +253,8 @@ function generate_scientific_ges(){
 
     // Add a legend (interactive)
 
-    offset_for_legend = getTextHeight(text_2_display, width_ges) + 10
+    // (the caption is drawn at 16 px, getTextHeight() measures 15 px: use the wrapped lines on narrow screens)
+    offset_for_legend = Math.max(getTextHeight(text_2_display, width_ges) + 10, caption_ges.selectAll("tspan").size() * 19.2 + 6)
 
     const legendContainer = svg_ges
       .append("g")
@@ -244,6 +271,7 @@ function generate_scientific_ges(){
           .attr('x1', 0)
           .attr('y1', (d,i) => height_ges + margin_ges.top + 60 + offset_for_legend + i*25)
           .attr('x2', 30)
+          .attr("data-slot", (d, i) => i)
           .attr('y2', (d,i) => height_ges + margin_ges.top + 60 + offset_for_legend + i*25);
 
 
@@ -253,6 +281,7 @@ function generate_scientific_ges(){
       .join('g')
         .append("text")        
         .attr('x', 40)
+        .attr("data-slot", (d, i) => i)
           .attr('y', (d,i) => height_ges + margin_ges.top + 60 + offset_for_legend + 5 + i*25)
           .classed('select-none', true)
           .text(function(d){
@@ -303,6 +332,7 @@ function generate_scientific_ges(){
       legendContainer.append('line')
       .style("stroke", "red")
       .style("stroke-width", 3)
+      .attr("data-slot", 4)
       .attr("x1",320)
       .attr("y1", height_ges + margin_ges.top + 60 + 25 + offset_for_legend)
       .attr("x2", 350)
@@ -316,6 +346,7 @@ function generate_scientific_ges(){
           .attr('y', height_ges + margin_ges.top + 60 + offset_for_legend + 5 + 25)
           .classed('select-none', true)
           .text("Tendance 2000-2020")
+          .attr("data-slot", 4)
           .style("fill", "red")
           .style("font-size", 15)     
         .on("mouseover", function(event){
@@ -353,6 +384,7 @@ function generate_scientific_ges(){
       .style("stroke", "red")
       .style("stroke-width", 3)
       .style("stroke-dasharray", ("5, 5"))  
+      .attr("data-slot", 5)
       .attr("x1",535)
       .attr("y1", height_ges + margin_ges.top + 60 + offset_for_legend + 25)
       .attr("x2", 565)
@@ -365,6 +397,7 @@ function generate_scientific_ges(){
         .attr('y', height_ges + margin_ges.top + 60 + offset_for_legend + 5 + 25)
         .classed('select-none', true)
         .text("Prédictions jusqu'en 2030 ( basées sur la tendance 2000-2020)")
+        .attr("data-slot", 5)
         .style("fill", "red")
         .style("font-size", 15)
         .on("mouseover", function(event){
@@ -401,6 +434,7 @@ function generate_scientific_ges(){
     legendContainer.append('line')
       .style("stroke", "black")
       .style("stroke-width", 3)
+      .attr("data-slot", 2)
       .attr("x1",320)
       .attr("y1", height_ges + margin_ges.top + 60 + offset_for_legend)
       .attr("x2", 350)
@@ -413,6 +447,7 @@ function generate_scientific_ges(){
           .attr('y', height_ges + margin_ges.top + 60 + offset_for_legend + 5)
           .classed('select-none', true)
           .text("Tendance 1990-1999")
+          .attr("data-slot", 2)
           .style("fill", "black")
           .style("font-size", 15)
           .on("mouseover", function(event){
@@ -452,6 +487,7 @@ function generate_scientific_ges(){
       .style("stroke", "black")
       .style("stroke-width", 3)
       .style("stroke-dasharray", ("5, 5"))  
+      .attr("data-slot", 3)
       .attr("x1",535)
       .attr("y1", height_ges + margin_ges.top + 60 + offset_for_legend)
       .attr("x2", 565)
@@ -465,6 +501,7 @@ function generate_scientific_ges(){
           .attr('y', height_ges + margin_ges.top + 60 + offset_for_legend + 5)
           .classed('select-none', true)
           .text("Prédictions jusqu'en 2030 ( basées sur la tendance 1990-1999)")
+          .attr("data-slot", 3)
           .style("fill", "black")
           .style("font-size", 15)
           .on("mouseover", function(event){
@@ -496,11 +533,22 @@ function generate_scientific_ges(){
 
         });
 
+    // Narrow screens: the legend (2 rows of 3 entries on desktop) goes in one column.
+    if (width_ges < 1010) {
+      let legend_y = height_ges + margin_ges.top + 60 + offset_for_legend;
+      for (let slot = 0; slot < 6; slot++) {
+        legendContainer.select(`line[data-slot="${slot}"]`)
+          .attr("x1", 0).attr("x2", 30).attr("y1", legend_y).attr("y2", legend_y);
+        const label = legendContainer.select(`text[data-slot="${slot}"]`)
+          .attr("x", 40).attr("y", legend_y + 5);
+        legend_y += 25 + (splitLegendLabel(label, width_ges + margin_ges.right - 40) - 1) * 18;
+      }
+    }
 
-      })
+      }).then(() => fitSvgHeight(svg_ges))
 }
 
-window.addEventListener('resize', function(event){
+onWidthChange("#my_dataviz_ges", function(){
   d3.select("#my_dataviz_ges").select("svg").remove();
   generate_scientific_ges(); // just call it again...
 })

@@ -60,7 +60,7 @@ function generate_scientific_leman(){
           .range([ 0, width_water_leman ]);
 
         const x_water_leman = d3.axisBottom(x_scale_water_leman)
-          .ticks(10)
+          .ticks(Math.min(10, Math.floor(width_water_leman / 45)))
           .tickFormat(d3.format("d"));
 
           svg_water_leman.append("g")
@@ -150,10 +150,10 @@ function generate_scientific_leman(){
               .on("mousemove", mousemove_water_leman )
               .on("mouseleave", mouseleave_water_leman );
     
-  })
+  }).then(() => fitSvgHeight(svg_water_leman))
 }
 
-window.addEventListener('resize', function(event){
+onWidthChange("#my_dataviz_waters_leman", function(){
   d3.select("#my_dataviz_waters_leman").select("svg").remove();
   generate_scientific_leman(); // just call it again...
 })

@@ -51,7 +51,7 @@ function generate_svg_temp_air(){
           .range([ 0, width_air_temps ]);
 
         const x_air_temps = d3.axisBottom(x_scale_air_temps)
-          .ticks(20)
+          .ticks(Math.min(20, Math.floor(width_air_temps / 40)))
           .tickFormat(d3.format("d"))
 
 
@@ -282,11 +282,11 @@ function generate_svg_temp_air(){
     
 
 
-            })
+            }).then(() => fitSvgHeight(svg_air_temps))
 
 }
 
-window.addEventListener('resize', function(event){
+onWidthChange("#my_dataviz_air_temps", function(){
   d3.select("#my_dataviz_air_temps").select("svg").remove();
   generate_svg_temp_air(); // just call it again...
 })

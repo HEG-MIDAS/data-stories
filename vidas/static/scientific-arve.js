@@ -61,7 +61,7 @@ function generate_scientific_arve()  {
         .range([ 0, width_water_arve ]);
 
       const x_water_arve = d3.axisBottom(x_scale_water_arve)
-        .ticks(10)
+        .ticks(Math.min(10, Math.floor(width_water_arve / 45)))
         .tickFormat(d3.format("d"));
 
         svg_water_arve.append("g")
@@ -148,10 +148,10 @@ function generate_scientific_arve()  {
             .on("mousemove", mousemove_water_arve )
             .on("mouseleave", mouseleave_water_arve );
           
-  })
+  }).then(() => fitSvgHeight(svg_water_arve))
 }
 
-window.addEventListener('resize', function(event){
+onWidthChange("#my_dataviz_waters_arve", function(){
   d3.select("#my_dataviz_waters_arve").select("svg").remove();
   generate_scientific_arve(); // just call it again...
 })
