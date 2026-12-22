@@ -71,7 +71,9 @@ class HScrollbar {
       // console.log(this.sketch.str("xpos="+this.xpos+" ypos="+this.ypos));
       // console.log(this.sketch.str("this.sketch.mouseX="+this.sketch.mouseX+" this.sketch.mouseY="+this.sketch.mouseY));
       // if (this.sketch.mouseX > this.xpos && this.sketch.mouseX < this.xpos+this.swidth && this.sketch.mouseY > this.ypos && this.sketch.mouseY < this.ypos+this.sheight) {
-      if (this.sketch.mouseX > this.xpos && this.sketch.mouseX < this.xpos+this.swidth && this.sketch.mouseY > this.ypos-(this.sheight/2.0) && this.sketch.mouseY < this.ypos+(this.sheight/2.0)) {
+      // touch screens: a finger needs a taller hit area than the 12 px handle
+      let half_h = window.matchMedia("(pointer: coarse)").matches ? 22 : this.sheight/2.0;
+      if (this.sketch.mouseX > this.xpos && this.sketch.mouseX < this.xpos+this.swidth && this.sketch.mouseY > this.ypos-half_h && this.sketch.mouseY < this.ypos+half_h) {
         return true;
       } else {
         return false;
@@ -121,6 +123,12 @@ class HScrollbar {
       this.sketch.rect(this.spos, this.ypos- (this.sheight/2.0), this.sheight, this.sheight);
     }
   
+    setValue(value) {
+      // used when the sketch is resized: put the handle back on the same year
+      this.value = this.sketch.int(value);
+      this.spos = this.sketch.map(this.value, this.min_value, this.max_value, this.sposMin, this.sposMax);
+    }
+
     getPos() {
       // Convert spos to be values between
       // 0 and the total width of the scrollbar

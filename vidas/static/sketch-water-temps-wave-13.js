@@ -102,16 +102,20 @@ const water = ( sketch ) => {
 
     for(let i = 0; i < colors_water_legend.length; i++){
       let idx = i;
+      // narrow panels: the 7 colours go on several rows (one row on desktop)
+      let col = i % sketch.legend_per_row;
+      let row = Math.floor(i / sketch.legend_per_row);
+      let legend_y = y_start + visualization_width + row * 18;
       sketch.fill(colors_water_legend[idx]);
-      sketch.rect(rect_x_start+(legend_square_w*i)+39*i,y_start+visualization_width+ 10,legend_square_w,legend_square_h);
+      sketch.rect(rect_x_start+(legend_square_w*col)+39*col,legend_y+ 10,legend_square_w,legend_square_h);
       sketch.noStroke();
       sketch.fill(0);
       if(water_id == 1)
-        sketch.text(legend_values_rhone[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(i+1))+(legend_text_margin_w*(i+1)), y_start+visualization_width+8);
+        sketch.text(legend_values_rhone[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(col+1))+(legend_text_margin_w*(col+1)), legend_y+8);
       else if(water_id == 2)
-        sketch.text(legend_values_arve[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(i+1))+(legend_text_margin_w*(i+1)), y_start+visualization_width+8);
+        sketch.text(legend_values_arve[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(col+1))+(legend_text_margin_w*(col+1)), legend_y+8);
       else if(water_id == 3)
-        sketch.text(legend_values_leman[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(i+1))+(legend_text_margin_w*(i+1)), y_start+visualization_width+8);
+        sketch.text(legend_values_leman[idx].toFixed(1),rect_x_start-32+((legend_square_w+21)*(col+1))+(legend_text_margin_w*(col+1)), legend_y+8);
       
       sketch.noStroke();
     }
@@ -122,6 +126,78 @@ const water = ( sketch ) => {
     sketch.fill(gray_shade);
   }
 
+
+    const water_caption = "Visualisation 3. Moyenne mobile de 4 ans des températures annuelles homogènes de l'eau en degrés Celsius (Rhône et Arve), et moyenne mobile de 4 ans des températures annuelle de l'eau du Lac Léman entre 150 et 155 mètres de profondeur (station SHL2). Sources des données : Division Hydrologie de l’OFEV (Rhône et Arve) et CIPEL (Lac Léman).";
+
+    // Sizes derived from the container width (phone, tablet, desktop).
+    sketch.computeLayout = () => {
+      sketch.canvas_w = canvas_width;
+      visualization_width = (canvas_width - (20*2)) / 3 ;
+
+      sketch.year_x = sketch.canvas_w/2 + 50;
+      wave_width = sketch.canvas_w+16;
+
+      xspacing_1 = visualization_width/num_years_1;
+      xspacing_2 = visualization_width/num_years_2;
+      xspacing_3 = visualization_width/num_years_3;
+    
+      dx1 = (sketch.TWO_PI / period1) * visualization_width/num_years_1;
+      dx2 = (sketch.TWO_PI / period2) * visualization_width/num_years_2;
+      dx3 = (sketch.TWO_PI / period3) * visualization_width/num_years_3;
+
+      // y_start = ymargin + 90;
+      y_start = ymargin + 110;
+      y_end = y_start+visualization_width;
+      
+      x_start_1 = margin_width;
+      x_end_1 = x_start_1 + visualization_width;
+        
+      x_start_2 = x_end_1 + margin_in_bet;
+      x_end_2 = x_start_2 + visualization_width;
+
+      x_start_3 = x_end_2 + margin_in_bet;
+      x_end_3 = x_start_3 + visualization_width;
+
+      // a legend item (square + value) is ~45 px wide, items are 53 px apart
+      let legend_rows = Math.ceil(colors_water_legend.length / Math.max(1, Math.min(colors_water_legend.length, Math.floor((visualization_width - 30) / 53) + 1)));
+      sketch.legend_per_row = Math.ceil(colors_water_legend.length / legend_rows);
+      let legend_bottom = y_end + 10 + (legend_rows - 1) * 18 + 12;
+
+      sketch.textFont(font_legend);
+      sketch.textSize(20);
+      sketch.title_size = Math.min(20, 20 * (visualization_width - 2) / sketch.textWidth("LAC LEMAN"));
+
+      if (canvas_width >= 900) {
+        // sketch.canvas_h = 640.0;
+        sketch.canvas_h = 660.0;
+        sketch.caption_y = sketch.canvas_h - 70;
+      } else {
+        // narrow screens: no fixed height, the caption follows the legend
+        sketch.caption_y = legend_bottom + 30;
+        sketch.textSize(14);
+        sketch.canvas_h = Math.ceil(sketch.caption_y + p5TextBlockHeight(sketch, water_caption, canvas_width) + 8);
+      }
+
+      // water level inside the squares (the fixed formula put it below them on narrow canvases)
+      target_y1 = Math.min(sketch.canvas_h - ymargin-(visualization_width/2.0) - 100, y_start + 0.76 * visualization_width);
+      target_y2 = target_y1;
+      target_y3 = target_y1;
+    }
+
+    sketch.windowResized = () => {
+      let new_w = document.querySelector("#p5sketchwater").offsetWidth;
+      if (new_w == canvas_width) {
+        return;
+      }
+      canvas_width = new_w;
+      sketch.computeLayout();
+      sketch.resizeCanvas(sketch.canvas_w, sketch.canvas_h);
+      if (sketch.slider_loaded) {
+        let year = waterTimeSlider.getPos();
+        waterTimeSlider = new HScrollbar(sketch, sketch.slider_side_margin-16, sketch.timeline_y, sketch.canvas_w-(sketch.slider_side_margin*2)+28, 12, 12, sketch.years[0], sketch.years[sketch.years.length-1], sketch.years[0]);
+        waterTimeSlider.setValue(year);
+      }
+    }
 
     sketch.setup = () => {
       
@@ -137,9 +213,7 @@ const water = ( sketch ) => {
       sketch.current_color_leman = colors_water_legend[0];
       
       sketch.slider_side_margin = 80;
-      sketch.canvas_w = canvas_width;
-      // sketch.canvas_h = 640.0;
-      sketch.canvas_h = 660.0;
+      sketch.computeLayout();
       sketch.year_slider = 0;
       sketch.timeline_y = 40;
 
@@ -159,39 +233,12 @@ const water = ( sketch ) => {
       canvas = sketch.createCanvas(sketch.canvas_w, sketch.canvas_h);
       container.child(canvas);
 
-      sketch.year_x = sketch.canvas_w/2 + 50;
       sketch.year_y = 6;
 
-      wave_width = sketch.canvas_w+16;
-    
       yvalues1 = new Array(num_years_1);
       yvalues2 = new Array(num_years_2);
       yvalues3 = new Array(num_years_3);
 
-      xspacing_1 = visualization_width/num_years_1;
-      xspacing_2 = visualization_width/num_years_2;
-      xspacing_3 = visualization_width/num_years_3;
-    
-      dx1 = (sketch.TWO_PI / period1) * visualization_width/num_years_1;
-      dx2 = (sketch.TWO_PI / period2) * visualization_width/num_years_2;
-      dx3 = (sketch.TWO_PI / period3) * visualization_width/num_years_3;
-    
-      target_y1 = sketch.canvas_h - ymargin-(visualization_width/2.0) - 100;
-      target_y2 = target_y1;
-      target_y3 = target_y1;
-     
-      // y_start = ymargin + 90;
-      y_start = ymargin + 110;
-      y_end = y_start+visualization_width;
-      
-        x_start_1 = margin_width;
-        x_end_1 = x_start_1 + visualization_width;
-        
-        x_start_2 = x_end_1 + margin_in_bet;
-        x_end_2 = x_start_2 + visualization_width;
-
-        x_start_3 = x_end_2 + margin_in_bet;
-        x_end_3 = x_start_3 + visualization_width;
         sketch.slider_loaded = false;
 
         sketch.loadJSON('/getWaterTemps?name=water-temps' , sketch.dataReceived);
@@ -250,7 +297,7 @@ const water = ( sketch ) => {
       sketch.endShape(sketch.CLOSE);
       sketch.fill(0);
       sketch.noStroke();
-      sketch.textSize(20);
+      sketch.textSize(sketch.title_size);
 
       sketch.text("RHONE", x_start_1 + visualization_width/2.0, y_start-25);
       sketch.draw_legend_for_one(x_start_1, 1);
@@ -286,7 +333,7 @@ const water = ( sketch ) => {
       sketch.endShape(sketch.CLOSE);
       sketch.fill(0);
       sketch.noStroke();
-      sketch.textSize(20);
+      sketch.textSize(sketch.title_size);
       sketch.text("ARVE", x_start_2 + visualization_width/2.0, y_start-25);
       sketch.draw_legend_for_one(x_start_2, 2);
 
@@ -320,7 +367,7 @@ const water = ( sketch ) => {
       sketch.endShape(sketch.CLOSE);
       sketch.fill(0);
       sketch.noStroke();
-      sketch.textSize(20);
+      sketch.textSize(sketch.title_size);
       sketch.text("LAC LEMAN", x_start_3 + visualization_width/2.0, y_start-25);
       sketch.draw_legend_for_one(x_start_3, 3);
 
@@ -329,7 +376,7 @@ const water = ( sketch ) => {
       sketch.textAlign(sketch.LEFT, sketch.TOP);
       sketch.fill(0);
       sketch.noStroke();
-      sketch.text("Visualisation 3. Moyenne mobile de 4 ans des températures annuelles homogènes de l'eau en degrés Celsius (Rhône et Arve), et moyenne mobile de 4 ans des températures annuelle de l'eau du Lac Léman entre 150 et 155 mètres de profondeur (station SHL2). Sources des données : Division Hydrologie de l’OFEV (Rhône et Arve) et CIPEL (Lac Léman).", 0 , sketch.canvas_h - 70, canvas_width);
+      sketch.text(water_caption, 0 , sketch.caption_y, canvas_width);
 
     }
 

@@ -67,7 +67,7 @@ function generate_scientific_rhone() {
         .range([ 0, width_water_rhone ]);
 
       const x_water_rhone = d3.axisBottom(x_scale_water_rhone)
-        .ticks(10)
+        .ticks(Math.min(10, Math.floor(width_water_rhone / 45)))
         .tickFormat(d3.format("d"));
 
       svg_water_rhone.append("g")
@@ -141,7 +141,7 @@ function generate_scientific_rhone() {
   })
 }
 
-window.addEventListener('resize', function(event){
+onWidthChange("#my_dataviz_waters_rhone", function(){
   d3.select("#my_dataviz_waters_rhone").select("svg").remove();
   generate_scientific_rhone(); // just call it again...
 })

@@ -104,7 +104,8 @@ function create_svg(){
 
           svg_glacier.append("g")
     .attr("transform", `translate(0, ${height_glacier})`)
-    .call(d3.axisBottom(x))
+    // narrow screens: one year label out of two (or more), so that they do not overlap
+    .call(d3.axisBottom(x).tickValues(x.domain().filter((d, i) => i % Math.max(1, Math.ceil(data.length * 11 / width_glacier)) == 0)))
     .selectAll("text")
       .attr("transform", "translate(-10,0)rotate(-90)")
       .style("text-anchor", "end")
@@ -164,7 +165,7 @@ function create_svg(){
               // })
 
 
-            })
+            }).then(() => fitSvgHeight(svg_glacier))
 }
 
 create_svg()
@@ -174,4 +175,4 @@ function handleResize() {
   create_svg();
 }
 
-window.addEventListener("resize", handleResize);
+onWidthChange("#my_dataviz_glaciers", handleResize);

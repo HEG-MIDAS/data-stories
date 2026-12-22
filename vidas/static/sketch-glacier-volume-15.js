@@ -144,14 +144,9 @@ const glacier = ( sketch ) => {
       canvas.mouseOut(sketch.m_out);
 
 
-      let bounds = canvas.elt.getBoundingClientRect();
-      
+      // Keep looping: the data arrives after setup(), and nothing restarted a
+      // sketch stopped here, so it stayed blank when loaded below the fold.
       isLooping = true;
-      if (bounds.bottom < 0 || bounds.top > sketch.windowHeight) {      
-            sketch.noLoop();
-        isLooping = false;
-        // console.log("glacier noLoop");
-      }
 
 
       sketch.playing = false;
@@ -181,21 +176,24 @@ const glacier = ( sketch ) => {
       // var yellow_color = "#F4D160";
       var yellow_color = "#FFD57E";
       var grey_shade = 96;
-      let initial_x_year =  140;
+      // "1981   61.10 KM3" is about 420 px wide at full size: shrink and centre it
+      // when the canvas is narrower (phones), so that it is not cut on the right.
+      let text_scale = Math.min(1, (glacier_width - 24) / 420);
+      let initial_x_year =  Math.min(140, (glacier_width - 420 * text_scale) / 2);
       let initial_y_year =  150;
       sketch.fill(grey_shade,grey_shade,grey_shade);
       sketch.noStroke();
-      sketch.textSize(42);
+      sketch.textSize(42 * text_scale);
       sketch.textFont(font_vol);
       sketch.text(sketch.str(year_slider), initial_x_year, initial_y_year);
       sketch.fill(yellow_color);
       sketch.noStroke();
 
-      sketch.text(sketch.str(current_glacier_volume.toFixed(2)), initial_x_year+200, initial_y_year);
+      sketch.text(sketch.str(current_glacier_volume.toFixed(2)), initial_x_year+200*text_scale, initial_y_year);
       // sketch.text("KM3", initial_x_year+335, initial_y_year);
-      sketch.text("KM", initial_x_year+335, initial_y_year);
-      sketch.textSize(24);
-      sketch.text("3", initial_x_year+403, initial_y_year-10);
+      sketch.text("KM", initial_x_year+335*text_scale, initial_y_year);
+      sketch.textSize(24 * text_scale);
+      sketch.text("3", initial_x_year+403*text_scale, initial_y_year-10*text_scale);
 
       sketch.textSize(14);
       sketch.textFont(font_legend_glacier);
@@ -204,6 +202,16 @@ const glacier = ( sketch ) => {
       sketch.fill(0);
       sketch.text("Visualisation 2. Volume du glacier du Rhône en Km3. Source des données : GLAMOS.", 0 , sketch.height - 60, glacier_width);
 
+    }
+
+    sketch.windowResized = () => {
+      let new_w = document.querySelector("#p5sketchglacier").offsetWidth;
+      if (new_w == glacier_width) {
+        return;
+      }
+      glacier_width = new_w;
+      sketch.canvas_w = glacier_width;
+      sketch.resizeCanvas(sketch.canvas_w, sketch.canvas_h);
     }
 
     sketch.m_in = () => {

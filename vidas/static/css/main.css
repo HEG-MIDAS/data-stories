@@ -1,6 +1,6 @@
 @font-face {
     font-family: "Poppins";
-    src: url('/static/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+    src: url('../fonts/Poppins/Poppins-Regular.ttf') format('truetype');
 }
 
 body {
@@ -9,14 +9,16 @@ body {
 }
 
 .title {
-    font-size: 4em;
+    margin-top: 15px;
+    font-size: clamp(2.25rem, 1.6rem + 4vw, 4em);
+    overflow-wrap: normal;
     font-weight: bold;
     line-height: 1em;
-    margin-top: 15px;
 }
 
 .small_title {
-    font-size: 2em;
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2em);
+    overflow-wrap: normal;
     font-weight: bold;
     line-height: 1em;
     margin-top: 30px;
@@ -94,4 +96,82 @@ video {
     margin-top: 1em;
     margin-bottom: 1em;
     width:100%;
+}
+
+/* ------------------------------------------------------------------
+   Responsive layout (phone ~390 px, tablet ~768 px). Layout rules only:
+   colours, fonts and the desktop look are unchanged.
+   ------------------------------------------------------------------ */
+
+/* Landing pages: the audience label only appears on :hover, which touch
+   screens do not have. Show it as a caption under the image there. */
+@media (hover: none), (max-width: 991.98px) {
+    .middle {
+        position: static;
+        transform: none;
+        -ms-transform: none;
+        opacity: 1;
+        padding-top: .5rem;
+    }
+    .column:hover .image {
+        opacity: 1;
+    }
+}
+
+/* Long URLs and references wrap instead of overflowing. */
+.paragraph,
+.links .paragraph a {
+    overflow-wrap: anywhere;
+}
+
+/* Text split across several columns (newspaper style on desktop): below
+   992 px the columns stack, so let the pieces flow as one paragraph
+   instead of leaving a blank gap in the middle of a sentence. */
+@media (max-width: 991.98px) {
+    .split-text {
+        display: block;
+        margin-bottom: calc(1rem + 15px);
+        padding: 0 calc(var(--bs-gutter-x) * .5);
+        font-size: 1.2rem;
+        text-align: justify;
+    }
+    .split-text > *,
+    .split-text .paragraph {
+        display: inline;
+        padding: 0;
+        margin: 0;
+    }
+}
+
+/* Phones: justified text leaves rivers of white space on narrow lines. */
+@media (max-width: 575.98px) {
+    .paragraph,
+    .split-text {
+        text-align: left;
+    }
+}
+
+/* Desktop navbar: give the "Data Stories" dropdown room for the long titles. */
+@media (min-width: 992px) {
+    .navbar .dropdown-menu {
+        min-width: 20rem;
+    }
+}
+
+/* Phones/tablets: images that are too detailed for a narrow screen open in
+   full size; the hint is only shown there. */
+.zoom-hint,
+.pdf-link {
+    display: none;
+}
+@media (max-width: 991.98px), (hover: none) {
+    .zoom-hint,
+    .pdf-link {
+        display: block;
+    }
+}
+
+/* p5 sketches: let horizontal drags (sliders) reach the sketch on touch screens. */
+canvas.p5Canvas {
+    touch-action: pan-y;
 }
