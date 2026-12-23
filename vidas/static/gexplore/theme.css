@@ -1,0 +1,560 @@
+/*
+ * Thème GExplore des data stories : mêmes couleurs, polices, en-tête et pied de page que le
+ * tableau de bord (gexplore.ch, frontend/gexplore.css du dépôt MIDAS). Chargé après Bootstrap
+ * et main.css, il ne fait que surcharger leur apparence : la mise en page des pages ne change pas.
+ * Thèmes « clair » et « sombre » (attribut data-theme de <html>, posé par theme.js).
+ * En thème sombre, les graphiques et les images gardent un fond clair (ils sont dessinés pour).
+ * Même fichier dans les trois data stories : le modifier dans les trois.
+ */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/inter-latin-wght.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("fonts/space-grotesk-latin-wght.woff2") format("woff2-variations");
+}
+
+:root {
+  color-scheme: light;
+  --gx-font: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --gx-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", ui-sans-serif, sans-serif;
+  --gx-bg: #ffffff;
+  --gx-bg-2: #f5f7f9;
+  --gx-text: #1b2733;
+  --gx-body: #3b4754;
+  --gx-muted: #5b6672;
+  --gx-nav: #3b4754;
+  --gx-strong: #0f2733;
+  --gx-line: #e3e8ee;
+  --gx-border: #dde3ea;
+  --gx-footer: #fafbfc;
+  --gx-primary: #0b6e8a;
+  --gx-primary-hover: #095d75;
+  --gx-primary-soft: #0b6e8a1a;
+  --gx-primary-text: #0b6e8a;
+  --gx-link-hover: #08536a;
+  --gx-logo-dial: #0f2733;
+  --gx-shadow-float: 0 4px 14px rgba(15, 39, 51, 0.08);
+  --gx-shadow-panel: 0 12px 32px rgba(15, 39, 51, 0.12);
+  --gx-figure-bg: #ffffff;
+}
+[data-theme="sombre"] {
+  color-scheme: dark;
+  --gx-bg: #151f27;
+  --gx-bg-2: #1c2932;
+  --gx-text: #e3eaef;
+  --gx-body: #c5cfd7;
+  --gx-muted: #9aa8b3;
+  --gx-nav: #c5cfd7;
+  --gx-strong: #f2f6f8;
+  --gx-line: #223039;
+  --gx-border: #2a3742;
+  --gx-footer: #121b22;
+  --gx-primary-soft: #0b6e8a40;
+  --gx-primary-text: #85b7c5;
+  --gx-link-hover: #a9cfda;
+  --gx-logo-dial: #e3eaef;
+  --gx-shadow-float: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --gx-shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --gx-figure-bg: #f4f6f8;
+}
+
+/* ---------- Base (Bootstrap 5.1 et main.css) ---------- */
+html body {
+  font-family: var(--gx-font) !important;
+  background: var(--gx-bg) !important;
+  color: var(--gx-text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > section:last-of-type {
+  padding-bottom: 3rem;
+}
+h1, h2, h3, h4, .title, .small_title {
+  font-family: var(--gx-display);
+  letter-spacing: -0.01em;
+  color: var(--gx-strong);
+}
+a, a:link, a:visited {
+  color: var(--gx-primary-text);
+}
+a:hover {
+  color: var(--gx-link-hover);
+}
+::selection {
+  background: var(--gx-primary-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--gx-primary);
+  outline-offset: 2px;
+}
+
+/* Titres des pages */
+.title {
+  margin-top: 2.25rem;
+  margin-bottom: 0.5rem;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  color: var(--gx-muted);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 1.75rem;
+}
+.small_title {
+  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 2.5rem;
+}
+.paragraph {
+  color: var(--gx-body);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+.text {
+  color: var(--gx-strong);
+}
+
+/* Bootstrap : boutons, formulaires, listes déroulantes, tableaux */
+.btn-primary {
+  --bs-btn-bg: var(--gx-primary);
+  background-color: var(--gx-primary);
+  border-color: var(--gx-primary);
+  color: #fff;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--gx-primary-hover);
+  border-color: var(--gx-primary-hover);
+  color: #fff;
+}
+.btn {
+  border-radius: 0.625rem;
+  font-weight: 600;
+}
+.form-range::-webkit-slider-thumb {
+  background-color: var(--gx-primary);
+}
+.form-range::-moz-range-thumb {
+  background-color: var(--gx-primary);
+}
+.form-check-input:checked {
+  background-color: var(--gx-primary);
+  border-color: var(--gx-primary);
+}
+.dropdown-menu {
+  background: var(--gx-bg);
+  border-color: var(--gx-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--gx-shadow-panel);
+}
+.dropdown-item {
+  color: var(--gx-text);
+}
+.dropdown-item:hover {
+  background: var(--gx-bg-2);
+  color: var(--gx-text);
+}
+.table {
+  color: var(--gx-text);
+  border-color: var(--gx-line);
+}
+
+/* Pages d'accueil des data stories : une carte par public, titre toujours visible */
+.column {
+  display: flex;
+  flex-direction: column;
+}
+.column > a:first-child {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--gx-border);
+  border-radius: 1rem;
+  background: var(--gx-figure-bg);
+  box-shadow: var(--gx-shadow-float);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.column > a:first-child:hover {
+  box-shadow: var(--gx-shadow-panel);
+  transform: translateY(-2px);
+}
+.column .image,
+.column:hover .image {
+  opacity: 1;
+}
+/* main.css met un fond clair aux légendes sur écran tactile : inutile sous la vignette. */
+.column .middle .text {
+  display: inline;
+  padding: 0 !important;
+  background: none !important;
+}
+.column .middle,
+.column:hover .middle {
+  position: static;
+  transform: none;
+  -ms-transform: none;
+  opacity: 1;
+  text-align: left;
+  padding: 0.85rem 0.25rem 0;
+}
+.column .middle .text {
+  font-family: var(--gx-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gx-strong);
+}
+.column .middle .text::after {
+  content: " →";
+  color: var(--gx-primary-text);
+}
+.column .middle .text:hover {
+  color: var(--gx-primary-text);
+}
+
+/* Images, vidéos et graphiques : coins arrondis ; fond clair en thème sombre */
+section img,
+section video,
+section object {
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+.column .image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 0;
+}
+/* Sombre : les graphiques gardent leurs couleurs claires, posés sur un panneau clair.
+   L'anneau (box-shadow) donne une marge au panneau sans changer la taille des canvas. */
+[data-theme="sombre"] section canvas,
+[data-theme="sombre"] section svg:not(.gx-icon):not(svg svg):not(.js-plotly-plot svg),
+[data-theme="sombre"] section .js-plotly-plot,
+[data-theme="sombre"] section object {
+  background: var(--gx-figure-bg);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 0.5rem var(--gx-figure-bg);
+  color: #1b2733; /* axes D3 en currentColor */
+  color-scheme: light;
+}
+/* Bloc de figure dont les libellés sont du HTML posé sur les canvas (Pollen) : carte claire dans
+   les deux thèmes, textes foncés même en sombre. Fond réglable : style="--gx-island-bg: #f0f0f0". */
+.gx-figure {
+  --gx-figure-bg: var(--gx-island-bg, var(--gx-bg-2));
+  background: var(--gx-figure-bg);
+  border-radius: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+}
+/* .gx-light : bloc qui garde ses couleurs claires en sombre (carte blanche du quiz Pollen). */
+[data-theme="sombre"] .gx-light {
+  --gx-text: #1b2733;
+  --gx-body: #3b4754;
+  --gx-muted: #5b6672;
+  --gx-strong: #0f2733;
+  color: var(--gx-text);
+  color-scheme: light;
+}
+[data-theme="sombre"] .gx-figure {
+  --gx-figure-bg: var(--gx-island-bg, #f4f6f8);
+  --gx-text: #1b2733;
+  --gx-body: #3b4754;
+  --gx-muted: #5b6672;
+  --gx-strong: #0f2733;
+  color: var(--gx-text);
+  color-scheme: light;
+}
+[data-theme="sombre"] .gx-figure canvas,
+[data-theme="sombre"] .gx-figure svg {
+  box-shadow: none;
+}
+
+/* ---------- En-tête (même que gexplore.ch) ---------- */
+.gx-header {
+  position: relative;
+  z-index: 1100;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.5rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--gx-line);
+  background: var(--gx-bg);
+  font-family: var(--gx-font);
+}
+.gx-header a {
+  text-decoration: none;
+}
+.gx-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--gx-strong) !important;
+}
+.gx-brand svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.gx-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.gx-brand-name {
+  font-family: var(--gx-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.gx-brand-sub {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--gx-muted);
+}
+.gx-nav {
+  display: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+.gx-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--gx-nav) !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.gx-nav-link::-webkit-details-marker {
+  display: none;
+}
+.gx-nav-link:hover {
+  background: var(--gx-bg-2);
+  color: var(--gx-text) !important;
+}
+.gx-nav-link[aria-current="page"] {
+  background: var(--gx-primary-soft);
+  color: var(--gx-primary-text) !important;
+  font-weight: 600;
+}
+.gx-spacer {
+  flex: 1;
+}
+.gx-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.gx-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--gx-bg);
+  color: var(--gx-nav);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.gx-icon-btn::-webkit-details-marker {
+  display: none;
+}
+.gx-icon-btn:hover {
+  background: var(--gx-bg-2);
+  color: var(--gx-text);
+}
+.gx-theme-toggle .gx-when-dark,
+[data-theme="sombre"] .gx-theme-toggle .gx-when-light {
+  display: none;
+}
+[data-theme="sombre"] .gx-theme-toggle .gx-when-dark {
+  display: inline-flex;
+}
+.gx-cta {
+  display: none !important;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: 10px;
+  background: var(--gx-primary);
+  color: #fff !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gx-cta:hover {
+  background: var(--gx-primary-hover);
+}
+.gx-menu-btn {
+  border: 0;
+}
+
+/* Menus déroulants (<details>) */
+.gx-drop {
+  position: relative;
+}
+.gx-drop-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1200;
+  width: 20rem;
+  padding: 0.5rem;
+  border: 1px solid var(--gx-border);
+  border-radius: 1rem;
+  background: var(--gx-bg);
+  box-shadow: var(--gx-shadow-panel);
+}
+.gx-drop-end .gx-drop-panel {
+  right: 0;
+  left: auto;
+  width: min(20rem, calc(100vw - 1.5rem));
+}
+.gx-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gx-menu a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--gx-text) !important;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.gx-menu a:hover {
+  background: var(--gx-bg-2);
+}
+.gx-menu a[aria-current="page"] {
+  background: var(--gx-primary-soft);
+  color: var(--gx-primary-text) !important;
+  font-weight: 600;
+}
+.gx-menu-title {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem 0.25rem;
+  color: var(--gx-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.gx-menu-sep {
+  margin: 0.5rem 0;
+  border-top: 1px solid var(--gx-line);
+}
+.gx-menu-cta {
+  display: flex !important;
+  justify-content: center;
+  margin-top: 0.25rem;
+  padding: 0.625rem 0.75rem !important;
+  background: var(--gx-primary);
+  color: #fff !important;
+  font-weight: 600;
+}
+.gx-menu-cta:hover {
+  background: var(--gx-primary-hover) !important;
+}
+
+@media (min-width: 640px) {
+  .gx-header {
+    padding: 0 1.25rem;
+  }
+  .gx-brand-sub {
+    display: block;
+  }
+}
+@media (min-width: 992px) {
+  .gx-header {
+    height: 4rem;
+    gap: 1.75rem;
+  }
+  .gx-brand svg {
+    width: 36px;
+    height: 36px;
+  }
+  .gx-brand-name {
+    font-size: 19px;
+  }
+  .gx-nav {
+    display: flex;
+  }
+  .gx-cta {
+    display: inline-flex !important;
+  }
+  .gx-menu-btn,
+  .gx-mobile {
+    display: none !important;
+  }
+  .gx-icon-btn.gx-theme-toggle {
+    border-color: var(--gx-border);
+  }
+}
+
+/* ---------- Pied de page ---------- */
+.gx-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--gx-line);
+  background: var(--gx-footer);
+  font-family: var(--gx-font);
+}
+.gx-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  color: var(--gx-muted);
+  font-size: 0.875rem;
+}
+.gx-footer p {
+  margin: 0;
+}
+.gx-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.gx-footer a {
+  text-decoration: none;
+}
+@media (min-width: 640px) {
+  .gx-footer-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
